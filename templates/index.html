@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ef">
+  <title>Review sentiment lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Review sentiment home"><span class="brand-mark">R</span><span>REVIEW<span class="brand-light">/LAB</span></span></a>
+    <div class="account-tools"><span class="top-note"><span class="status-dot"></span> LOCAL MODEL · TF-IDF + LOGISTIC REGRESSION</span><span class="account-name">{{ username }}</span><form action="{{ url_for('logout') }}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">PRODUCT INTELLIGENCE <span>—</span> 01</p>
+        <h1 id="page-title">Review<br><span>sentiment.</span></h1>
+        <p class="lede">A quick read on what customers really think. Paste a product review and let the model find its tone.</p>
+      </div>
+      <div class="orbit" aria-hidden="true"><div class="orbit-core">R</div><span class="orbit-label label-top">POSITIVE</span><span class="orbit-label label-right">NEUTRAL</span><span class="orbit-label label-bottom">NEGATIVE</span><i class="orbit-dot dot-a"></i><i class="orbit-dot dot-b"></i><i class="orbit-dot dot-c"></i></div>
+    </section>
+
+    <section class="workspace" aria-label="Review sentiment analyzer">
+      <div class="form-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ANALYSIS INPUT</p><h2>Drop in a review</h2></div><span class="step">01 / 01</span></div>
+        <form action="/analyze" method="post">
+          <label class="sr-only" for="review">Product review</label>
+          <textarea id="review" name="review" maxlength="2000" placeholder="“The headphones sound incredible, but the ear cups get uncomfortable after an hour...”" required>{{ review or '' }}</textarea>
+          {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+          <div class="form-footer"><span id="char-count">0 / 2,000</span><button type="submit">Analyze review <span aria-hidden="true">↗</span></button></div>
+        </form>
+        <div class="samples"><span class="sample-label">TRY A SAMPLE</span><button type="button" class="sample" data-review="Excellent quality, arrived early, and the battery lasts all day. Really happy with this purchase!">Happy customer</button><button type="button" class="sample" data-review="The product stopped working after two days. Cheap materials and support never replied. Disappointing.">Disappointed buyer</button></div>
+      </div>
+
+      <aside class="result-panel" aria-live="polite">
+        {% if result %}
+          <div class="result-content">
+            <p class="eyebrow">MODEL RESULT <span>—</span> JUST NOW</p>
+            <div class="result-symbol {{ result.sentiment }}">{% if result.sentiment == 'positive' %}+{% elif result.sentiment == 'negative' %}−{% else %}≈{% endif %}</div>
+            <p class="result-label">OVERALL TONE</p>
+            <h2 class="sentiment {{ result.sentiment }}">{{ result.sentiment|capitalize }}</h2>
+            <div class="confidence-row"><span>Confidence</span><strong>{{ result.confidence }}%</strong></div>
+            <div class="confidence-track"><span class="{{ result.sentiment }}" style="width: {{ result.confidence }}%"></span></div>
+            <p class="result-footnote">Based on language patterns in the review. Confidence reflects the model's strongest class probability.</p>
+          </div>
+        {% else %}
+          <div class="empty-result"><div class="empty-glyph">···</div><p class="eyebrow">YOUR RESULT</p><h2>Waiting on<br>your review.</h2><p>The sentiment and confidence score will appear here.</p><div class="class-key"><span><i class="key-positive"></i> Positive</span><span><i class="key-neutral"></i> Neutral</span><span><i class="key-negative"></i> Negative</span></div></div>
+        {% endif %}
+      </aside>
+    </section>
+
+    <footer><span>BUILT FOR PRODUCT FEEDBACK</span><span>TRAINING SET · 60 EXAMPLE REVIEWS</span></footer>
+  </main>
+  <script>
+    const reviewInput = document.querySelector('#review');
+    const count = document.querySelector('#char-count');
+    const updateCount = () => { count.textContent = `${reviewInput.value.length.toLocaleString()} / 2,000`; };
+    reviewInput.addEventListener('input', updateCount);
+    document.querySelectorAll('.sample').forEach((button) => {
+      button.addEventListener('click', () => { reviewInput.value = button.dataset.review; updateCount(); reviewInput.focus(); });
+    });
+    updateCount();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ef">
+  <title>Sign in | Review Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <header class="topbar">
+    <a class="brand" href="/login" aria-label="Review Lab"><span class="brand-mark">R</span><span>REVIEW<span class="brand-light">/LAB</span></span></a>
+    <span class="top-note"><span class="status-dot"></span> PRODUCT INTELLIGENCE</span>
+  </header>
+  <main class="login-main">
+    <section class="login-copy">
+      <p class="eyebrow">PRODUCT INTELLIGENCE <span>—</span> 01</p>
+      <h1>Read the<br><span>room.</span></h1>
+      <p class="lede">Sign in to explore the sentiment behind product reviews.</p>
+      <div class="login-orbit" aria-hidden="true"><span>+</span><i></i><b></b></div>
+    </section>
+    <section class="login-form-panel">
+      <p class="eyebrow">WELCOME BACK</p>
+      <h2>Sign in</h2>
+      <form action="{{ url_for('login') }}" method="post">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+        <button type="submit">Sign in <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="login-hint">Demo account: <strong>demo</strong> / <strong>review123</strong></p>
+    </section>
+  </main>
+  <footer class="login-footer"><span>BUILT FOR PRODUCT FEEDBACK</span><span>LOCAL DEMO</span></footer>
+</body>
+</html>
